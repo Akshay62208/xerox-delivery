@@ -79,6 +79,9 @@ export default function Register() {
         <button className="btn btn-primary btn-block" type="submit" disabled={loading}>
           {loading ? "Creating account..." : "Sign up"}
         </button>
+        <p className="muted center" style={{ marginTop: 14 }}>
+          Already have an account? <Link to="/login">Login here</Link>
+        </p>
 
         <p className="muted center">
           Already have an account? <Link to="/login">Log in</Link>
