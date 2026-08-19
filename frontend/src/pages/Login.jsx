@@ -65,14 +65,14 @@ export default function Login() {
             <button
               type="button"
               className="preset-chip"
-              onClick={() => { setEmail("shop1@xerox.com"); setPassword("password123"); }}
+              onClick={() => setEmail("shop1@xerox.com")}
             >
               🏪 Shop
             </button>
             <button
               type="button"
               className="preset-chip"
-              onClick={() => { setEmail("delivery1@xerox.com"); setPassword("password123"); }}
+              onClick={() => setEmail("delivery1@xerox.com")}
             >
               🛵 Rider (8861559878)
             </button>
