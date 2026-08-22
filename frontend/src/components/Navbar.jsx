@@ -94,15 +94,25 @@ export default function Navbar() {
         </div>
 
         {/* Mobile menu button */}
-        <button
-          type="button"
-          className="mobile-menu-button"
-          onClick={() => setMenuOpen((prev) => !prev)}
-          aria-label="Open menu"
-        >
-          {menuOpen ? "✕" : "☰"}
-        </button>
+        <div className="mobile-nav-actions">
+          <button
+            type="button"
+            className="theme-toggle mobile-theme-toggle"
+            onClick={toggleTheme}
+            aria-label="Toggle theme"
+          >
+            {darkMode ? "☀️" : "🌙"}
+          </button>
 
+          <button
+            type="button"
+            className="mobile-menu-button"
+            onClick={() => setMenuOpen((prev) => !prev)}
+            aria-label="Open menu"
+          >
+            {menuOpen ? "✕" : "☰"}
+          </button>
+        </div>
         {/* Mobile customer name */}
         {user && (
           <div className="mobile-user-name">

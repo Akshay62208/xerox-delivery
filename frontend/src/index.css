@@ -1582,3 +1582,21 @@ textarea:focus {
     padding-top: 48px;
   }
 }
+
+.mobile-nav-actions {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .mobile-nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .mobile-theme-toggle {
+    display: flex;
+    width: 42px;
+    height: 42px;
+  }
+}
