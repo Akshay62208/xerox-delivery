@@ -1,5 +1,12 @@
 import { useEffect, useState } from "react";
-import { getAllOrders, getShops, getDeliveryPersons, assignShop, assignDelivery } from "../api/api";
+import {
+  getAllOrders,
+  getShops,
+  getDeliveryPersons,
+  assignShop,
+  assignDelivery,
+  getOrderFile
+} from "../api/api";
 import useOrderSocket from "../api/useOrderSocket";
 import StatusBadge from "../components/StatusBadge";
 
@@ -60,6 +67,22 @@ export default function AdminDashboard() {
       updateOrderInList(res.data);
     } finally {
       setBusyOrderId(null);
+    }
+  };
+
+  const handleViewFile = async (order) => {
+    try {
+      const response = await getOrderFile(order.id);
+
+      const fileURL = URL.createObjectURL(response.data);
+      window.open(fileURL, "_blank");
+
+      setTimeout(() => {
+        URL.revokeObjectURL(fileURL);
+      }, 60000);
+    } catch (error) {
+      console.error("Failed to open file:", error);
+      alert("Unable to open this file.");
     }
   };
 
@@ -147,12 +170,49 @@ export default function AdminDashboard() {
               </div>
 
               <div className="admin-order-grid">
-                <div><span className="label">📄 File:</span> <strong>{o.originalFileName}</strong></div>
+                <div>
+                  <span className="label">📄 File:</span>{" "}
+                  <button
+                    type="button"
+                    onClick={() => handleViewFile(o)}
+                    style={{
+                      background: "none",
+                      border: "none",
+                      padding: 0,
+                      color: "#8b5cf6",
+                      textDecoration: "underline",
+                      cursor: "pointer",
+                      fontWeight: 600,
+                      fontSize: "inherit",
+                    }}
+                  >
+                    {o.originalFileName}
+                  </button>
+                </div>
+
                 <div><span className="label">🔢 Copies:</span> <strong>{o.copies}</strong></div>
-                <div><span className="label">🎨 Color:</span> <strong>{o.printColor === "COLOUR" ? "Full Colour" : "B&W"}</strong></div>
-                <div><span className="label">📑 Format:</span> <strong>{o.paperSize} ({o.printSide === "BACK_TO_BACK" ? "Duplex" : "Single"})</strong></div>
-                <div><span className="label">📖 Binding:</span> <strong>{o.bindingRequired ? o.bindingType : "None"}</strong></div>
-                <div><span className="label">💰 Est. Price:</span> <strong style={{ color: "var(--emerald)" }}>₹{o.estimatedPrice}</strong></div>
+
+                <div>
+                  <span className="label">🎨 Color:</span>{" "}
+                  <strong>{o.printColor === "COLOUR" ? "Full Colour" : "B&W"}</strong>
+                </div>
+
+                <div>
+                  <span className="label">📑 Format:</span>{" "}
+                  <strong>
+                    {o.paperSize} ({o.printSide === "BACK_TO_BACK" ? "Duplex" : "Single"})
+                  </strong>
+                </div>
+
+                <div>
+                  <span className="label">📖 Binding:</span>{" "}
+                  <strong>{o.bindingRequired ? o.bindingType : "None"}</strong>
+                </div>
+
+                <div>
+                  <span className="label">💰 Est. Price:</span>{" "}
+                  <strong style={{ color: "var(--emerald)" }}>₹{o.estimatedPrice}</strong>
+                </div>
               </div>
 
               {/* Delivery Location & Map Button */}

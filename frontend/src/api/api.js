@@ -18,6 +18,10 @@ export const createOrder = (orderData, file) => {
 
 export const getMyOrders = () => client.get("/api/orders/my");
 export const getOrderById = (orderId) => client.get(`/api/orders/${orderId}`);
+export const getOrderFile = (orderId) =>
+  client.get(`/api/orders/${orderId}/file`, {
+    responseType: "blob",
+  });
 
 // ---------------- ADMIN ----------------
 
