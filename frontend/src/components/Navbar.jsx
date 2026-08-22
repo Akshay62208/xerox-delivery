@@ -1,59 +1,151 @@
 import { Link, useNavigate } from "react-router-dom";
+import { useState } from "react";
 import { useAuth } from "../context/AuthContext";
 
 export default function Navbar() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const [menuOpen, setMenuOpen] = useState(false);
 
   const handleLogout = () => {
     logout();
     navigate("/login");
+    setMenuOpen(false);
   };
 
   const homeLink =
     user?.role === "ADMIN" ? "/admin" :
-    user?.role === "SHOP" ? "/shop" :
-    user?.role === "DELIVERY" ? "/delivery" : "/";
+      user?.role === "SHOP" ? "/shop" :
+        user?.role === "DELIVERY" ? "/delivery" : "/";
 
   return (
-    <nav className="navbar">
-      <Link to={homeLink} className="brand">
-        <span className="brand-logo">⚡</span>
-        <span className="brand-gradient">XeroxGo</span>
-        <span className="brand-badge">Campus Express</span>
-      </Link>
+    <>
+      <nav className="navbar">
+        <Link to={homeLink} className="brand" onClick={() => setMenuOpen(false)}>
+          <span className="brand-logo">⚡</span>
+          <span className="brand-gradient">XeroxGo</span>
+          <span className="brand-badge">Campus Express</span>
+        </Link>
 
-      <div className="nav-right">
-        {user ? (
-          <>
-            {user.role === "CUSTOMER" && (
-              <>
-                <Link to="/new-order" className="btn btn-ghost btn-sm">
-                  ➕ New Print
-                </Link>
-                <Link to="/my-orders" className="btn btn-ghost btn-sm">
-                  📦 Orders
-                </Link>
-              </>
-            )}
-            <span className="nav-user">
-              {user.name} <span className="role-tag">{user.role}</span>
-            </span>
-            <button className="btn btn-ghost btn-sm" onClick={handleLogout}>
-              Logout
-            </button>
-          </>
-        ) : (
-          <>
-            <Link to="/login" className="btn btn-ghost">
-              Login
-            </Link>
-            <Link to="/register" className="btn btn-primary">
-              Sign Up
-            </Link>
-          </>
+        {/* Desktop navigation */}
+        <div className="nav-right desktop-nav">
+          {user ? (
+            <>
+              {user.role === "CUSTOMER" && (
+                <>
+                  <Link to="/new-order" className="btn btn-ghost btn-sm">
+                    ➕ New Print
+                  </Link>
+
+                  <Link to="/my-orders" className="btn btn-ghost btn-sm">
+                    📦 Orders
+                  </Link>
+                </>
+              )}
+
+              <span className="nav-user">
+                {user.name} <span className="role-tag">{user.role}</span>
+              </span>
+
+              <button
+                className="btn btn-ghost btn-sm"
+                onClick={handleLogout}
+              >
+                Logout
+              </button>
+            </>
+          ) : (
+            <>
+              <Link to="/login" className="btn btn-ghost">
+                Login
+              </Link>
+
+              <Link to="/register" className="btn btn-primary">
+                Sign Up
+              </Link>
+            </>
+          )}
+        </div>
+
+        {/* Mobile menu button */}
+        <button
+          type="button"
+          className="mobile-menu-button"
+          onClick={() => setMenuOpen((prev) => !prev)}
+          aria-label="Open menu"
+        >
+          {menuOpen ? "✕" : "☰"}
+        </button>
+
+        {/* Mobile customer name */}
+        {user && (
+          <div className="mobile-user-name">
+            {user.role === "CUSTOMER" ? `Welcome, ${user.name}` : user.name}
+          </div>
         )}
-      </div>
-    </nav>
+      </nav>
+
+      {/* Mobile menu */}
+      {menuOpen && (
+        <div className="mobile-menu">
+          {user ? (
+            <>
+              <div className="mobile-menu-user">
+                <div className="mobile-menu-avatar">👤</div>
+                <div>
+                  <strong>{user.name}</strong>
+                  <span>{user.role}</span>
+                </div>
+              </div>
+
+              {user.role === "CUSTOMER" && (
+                <>
+                  <Link
+                    to="/new-order"
+                    className="mobile-menu-item"
+                    onClick={() => setMenuOpen(false)}
+                  >
+                    🖨️ New Print
+                  </Link>
+
+                  <Link
+                    to="/my-orders"
+                    className="mobile-menu-item"
+                    onClick={() => setMenuOpen(false)}
+                  >
+                    📦 My Orders
+                  </Link>
+                </>
+              )}
+
+              <button
+                className="mobile-menu-item mobile-logout"
+                onClick={handleLogout}
+              >
+                🚪 Logout
+              </button>
+            </>
+          ) : (
+            <>
+              <Link
+                to="/login"
+                className="mobile-menu-item"
+                onClick={() => setMenuOpen(false)}
+              >
+                🔐 Login
+              </Link>
+
+              <Link
+                to="/register"
+                className="mobile-menu-item"
+                onClick={() => setMenuOpen(false)}
+              >
+                🚀 Sign Up
+              </Link>
+            </>
+          )}
+        </div>
+      )}
+    </>
   );
 }
