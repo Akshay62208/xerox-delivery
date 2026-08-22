@@ -18,17 +18,22 @@ public class FileStorageService {
     @Value("${app.upload.dir}")
     private String uploadDir;
 
-    private static final List<String> ALLOWED_EXTENSIONS =
-            List.of("pdf", "jpg", "jpeg", "png", "webp");
+    public String getUploadDir() {
+        return uploadDir;
+    }
 
-    public record StoredFile(String originalFileName, String storedFileName, String relativeUrl, long size) {}
+    private static final List<String> ALLOWED_EXTENSIONS = List.of("pdf", "jpg", "jpeg", "png", "webp");
+
+    public record StoredFile(String originalFileName, String storedFileName, String relativeUrl, long size) {
+    }
 
     public StoredFile store(MultipartFile file) {
         if (file == null || file.isEmpty()) {
             throw new IllegalArgumentException("No file was uploaded.");
         }
 
-        String originalName = StringUtils.cleanPath(file.getOriginalFilename() == null ? "file" : file.getOriginalFilename());
+        String originalName = StringUtils
+                .cleanPath(file.getOriginalFilename() == null ? "file" : file.getOriginalFilename());
         String extension = getExtension(originalName);
 
         if (!ALLOWED_EXTENSIONS.contains(extension.toLowerCase())) {

@@ -3,7 +3,8 @@ import { getShopOrders, startPrinting, markReadyForPickup } from "../api/api";
 import { useAuth } from "../context/AuthContext";
 import useOrderSocket from "../api/useOrderSocket";
 import StatusBadge from "../components/StatusBadge";
-import { API_BASE_URL } from "../api/client";
+import client from "../api/client";
+
 
 export default function ShopDashboard() {
   const [orders, setOrders] = useState([]);
@@ -53,6 +54,26 @@ export default function ShopDashboard() {
       </div>
     );
   }
+  const handleViewFile = async (order) => {
+    try {
+      const response = await client.get(
+        `/api/orders/${order.id}/file`,
+        {
+          responseType: "blob",
+        }
+      );
+
+      const fileURL = URL.createObjectURL(response.data);
+      window.open(fileURL, "_blank");
+
+      setTimeout(() => {
+        URL.revokeObjectURL(fileURL);
+      }, 60000);
+    } catch (error) {
+      console.error("Failed to open file:", error);
+      alert("Unable to open this file.");
+    }
+  };
 
   return (
     <div className="page">
@@ -113,15 +134,14 @@ export default function ShopDashboard() {
             )}
 
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 12, marginTop: 14, paddingTop: 14, borderTop: "1px solid var(--border)" }}>
-              <a
+              <button
+                type="button"
                 className="btn btn-ghost btn-sm"
-                href={`${API_BASE_URL}${o.fileUrl}`}
-                target="_blank"
-                rel="noreferrer"
+                onClick={() => handleViewFile(o)}
                 style={{ borderColor: "var(--primary)", color: "#c7d2fe" }}
               >
                 📥 Download Original Document ↗
-              </a>
+              </button>
 
               <div className="row-gap">
                 <button

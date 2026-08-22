@@ -203,6 +203,10 @@ public class OrderService {
         return orderMapper.toResponse(getOrder(orderId));
     }
 
+    public Order getOrderEntity(Long orderId) {
+        return getOrder(orderId);
+    }
+
     // ---------------- Helpers ----------------
 
     private OrderResponse pushCustomerUpdate(Order order) {
