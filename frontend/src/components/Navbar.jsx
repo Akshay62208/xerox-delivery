@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "react-router-dom";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useAuth } from "../context/AuthContext";
 
 export default function Navbar() {
@@ -17,6 +17,23 @@ export default function Navbar() {
     user?.role === "ADMIN" ? "/admin" :
       user?.role === "SHOP" ? "/shop" :
         user?.role === "DELIVERY" ? "/delivery" : "/";
+
+  const [darkMode, setDarkMode] = useState(() => {
+    return localStorage.getItem("theme") !== "light";
+  });
+
+  useEffect(() => {
+    document.documentElement.setAttribute(
+      "data-theme",
+      darkMode ? "dark" : "light"
+    );
+
+    localStorage.setItem("theme", darkMode ? "dark" : "light");
+  }, [darkMode]);
+
+  const toggleTheme = () => {
+    setDarkMode((prev) => !prev);
+  };
 
   return (
     <>
@@ -42,6 +59,15 @@ export default function Navbar() {
                   </Link>
                 </>
               )}
+
+              <button
+                type="button"
+                className="theme-toggle"
+                onClick={toggleTheme}
+                aria-label="Toggle theme"
+              >
+                {darkMode ? "☀️" : "🌙"}
+              </button>
 
               <span className="nav-user">
                 {user.name} <span className="role-tag">{user.role}</span>

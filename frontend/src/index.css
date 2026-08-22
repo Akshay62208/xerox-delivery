@@ -25,6 +25,76 @@
   --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
 }
 
+/* =========================================
+   LIGHT THEME
+   ========================================= */
+
+:root[data-theme="light"] {
+  --bg: #f8fafc;
+  --bg-alt: #f1f5f9;
+  --card: #ffffff;
+  --card-hover: #f8fafc;
+
+  --border: #e2e8f0;
+  --border-highlight: #4f46e5;
+
+  --text: #0f172a;
+  --text-secondary: #475569;
+  --muted: #64748b;
+
+  --primary: #6366f1;
+  --primary-hover: #4f46e5;
+
+  --accent: #0284c7;
+  --amber: #d97706;
+  --emerald: #059669;
+  --danger: #e11d48;
+
+  --shadow-sm: 0 4px 6px -1px rgba(15, 23, 42, 0.08);
+  --shadow-md: 0 10px 25px -5px rgba(15, 23, 42, 0.10),
+    0 8px 10px -6px rgba(15, 23, 42, 0.08);
+  --shadow-glow: 0 0 25px rgba(99, 102, 241, 0.15);
+}
+
+:root[data-theme="light"] body {
+  background: var(--bg);
+  background-image:
+    radial-gradient(at 0% 0%,
+      rgba(99, 102, 241, 0.06) 0px,
+      transparent 50%),
+    radial-gradient(at 100% 0%,
+      rgba(236, 72, 153, 0.05) 0px,
+      transparent 50%),
+    radial-gradient(at 50% 100%,
+      rgba(56, 189, 248, 0.04) 0px,
+      transparent 50%);
+}
+
+.theme-toggle {
+  width: 42px;
+  height: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  border: 1px solid var(--border);
+  border-radius: 10px;
+
+  background: var(--card);
+  color: var(--text);
+
+  font-size: 1.1rem;
+  cursor: pointer;
+
+  transition: all 0.2s ease;
+}
+
+.theme-toggle:hover {
+  border-color: var(--primary);
+  background: var(--card-hover);
+  transform: translateY(-1px);
+}
+
 * {
   box-sizing: border-box;
   margin: 0;
@@ -79,7 +149,7 @@ a:hover {
   justify-content: space-between;
   align-items: center;
   padding: 16px 36px;
-  background: rgba(15, 23, 42, 0.85);
+  background: color-mix(in srgb, var(--bg-alt) 88%, transparent);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   border-bottom: 1px solid var(--border);
@@ -547,7 +617,7 @@ a:hover {
   border-radius: var(--radius);
   padding: 32px 20px;
   text-align: center;
-  background: rgba(15, 23, 42, 0.5);
+  background: var(--bg-alt);
   cursor: pointer;
   transition: all 0.2s ease;
   position: relative;
@@ -675,7 +745,9 @@ a:hover {
 .sticky-estimator {
   position: sticky;
   top: 90px;
-  background: linear-gradient(180deg, #151f32 0%, #0f172a 100%);
+  background: linear-gradient(180deg,
+      var(--card) 0%,
+      var(--bg-alt) 100%);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 24px;
