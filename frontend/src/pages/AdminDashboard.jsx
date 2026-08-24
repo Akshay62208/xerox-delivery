@@ -1,11 +1,11 @@
-import { useEffect, useState } from "react";
 import {
   getAllOrders,
   getShops,
   getDeliveryPersons,
   assignShop,
   assignDelivery,
-  getOrderFile
+  getOrderFile,
+  getRegisteredStudents
 } from "../api/api";
 import useOrderSocket from "../api/useOrderSocket";
 import StatusBadge from "../components/StatusBadge";
@@ -14,17 +14,24 @@ export default function AdminDashboard() {
   const [orders, setOrders] = useState([]);
   const [shops, setShops] = useState([]);
   const [deliveryPersons, setDeliveryPersons] = useState([]);
+  const [registeredStudents, setRegisteredStudents] = useState(0);
   const [selections, setSelections] = useState({}); // orderId -> { shopId, deliveryPersonId }
   const [loading, setLoading] = useState(true);
   const [busyOrderId, setBusyOrderId] = useState(null);
   const [toast, setToast] = useState("");
 
   const loadAll = () => {
-    Promise.all([getAllOrders(), getShops(), getDeliveryPersons()])
-      .then(([o, s, d]) => {
+    Promise.all([
+      getAllOrders(),
+      getShops(),
+      getDeliveryPersons(),
+      getRegisteredStudents(),
+    ])
+      .then(([o, s, d, students]) => {
         setOrders(o.data);
         setShops(s.data);
         setDeliveryPersons(d.data);
+        setRegisteredStudents(students.data);
       })
       .finally(() => setLoading(false));
   };
@@ -145,6 +152,35 @@ export default function AdminDashboard() {
 
       {toast && <div className="alert-info">🔔 {toast}</div>}
 
+      <div
+        className="card"
+        style={{
+          marginBottom: 20,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: 16
+        }}
+      >
+        <div>
+          <span className="section-tag">Student Accounts</span>
+          <h3 style={{ margin: "8px 0 4px" }}>
+            👥 Registered Students
+          </h3>
+          <p className="muted" style={{ margin: 0 }}>
+            Total student registrations
+          </p>
+        </div>
+
+        <strong
+          style={{
+            fontSize: "2.2rem",
+            color: "var(--primary)"
+          }}
+        >
+          {registeredStudents}
+        </strong>
+      </div>
       {orders.length === 0 && (
         <div className="card" style={{ textAlign: "center", padding: "40px" }}>
           <p className="muted">No orders in the system yet.</p>

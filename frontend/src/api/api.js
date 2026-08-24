@@ -32,6 +32,8 @@ export const assignShop = (orderId, shopId) =>
   client.patch(`/api/admin/orders/${orderId}/assign-shop`, { shopId });
 export const assignDelivery = (orderId, deliveryPersonId) =>
   client.patch(`/api/admin/orders/${orderId}/assign-delivery`, { deliveryPersonId });
+export const getRegisteredStudents = () =>
+  client.get("/api/admin/stats");
 
 // ---------------- SHOP ----------------
 

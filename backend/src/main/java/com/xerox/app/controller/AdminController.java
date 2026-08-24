@@ -10,6 +10,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import com.xerox.app.enums.Role;
+import com.xerox.app.repository.UserRepository;
+
 import java.util.List;
 
 @RestController
@@ -18,6 +21,12 @@ import java.util.List;
 public class AdminController {
 
     private final OrderService orderService;
+    private final UserRepository userRepository;
+
+    @GetMapping("/stats")
+    public ResponseEntity<Long> getRegisteredStudents() {
+        return ResponseEntity.ok(userRepository.countByRole(Role.CUSTOMER));
+    }
 
     @GetMapping("/orders")
     public ResponseEntity<List<OrderResponse>> getAllOrders() {
