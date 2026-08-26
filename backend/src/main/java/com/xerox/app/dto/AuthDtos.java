@@ -12,7 +12,8 @@ public class AuthDtos {
         @NotBlank
         private String name;
 
-        @NotBlank @Email
+        @NotBlank
+        @Email
         private String email;
 
         @NotBlank
@@ -21,7 +22,8 @@ public class AuthDtos {
         @NotBlank
         private String phone;
 
-        // Defaults to CUSTOMER if not supplied; ADMIN should be seeded, not self-registered in prod
+        // Defaults to CUSTOMER if not supplied; ADMIN should be seeded, not
+        // self-registered in prod
         private Role role;
 
         private String shopName; // only for SHOP role
@@ -29,8 +31,28 @@ public class AuthDtos {
     }
 
     @Data
+    public static class EmailOtpRequest {
+
+        @NotBlank
+        @Email
+        private String email;
+    }
+
+    @Data
+    public static class VerifyEmailOtpRequest {
+
+        @NotBlank
+        @Email
+        private String email;
+
+        @NotBlank
+        private String otp;
+    }
+
+    @Data
     public static class LoginRequest {
-        @NotBlank @Email
+        @NotBlank
+        @Email
         private String email;
 
         @NotBlank

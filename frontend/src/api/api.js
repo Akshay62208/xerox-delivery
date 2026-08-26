@@ -2,8 +2,16 @@ import client from "./client";
 
 // ---------------- AUTH ----------------
 
+// ---------------- AUTH ----------------
+
 export const registerUser = (data) => client.post("/api/auth/register", data);
 export const loginUser = (data) => client.post("/api/auth/login", data);
+
+export const sendEmailOtp = (data) =>
+  client.post("/api/auth/send-email-otp", data);
+
+export const verifyEmailOtp = (data) =>
+  client.post("/api/auth/verify-email-otp", data);
 
 // ---------------- CUSTOMER ----------------
 

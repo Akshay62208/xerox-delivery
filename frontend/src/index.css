@@ -1636,4 +1636,14 @@ textarea:focus {
     width: 42px;
     height: 42px;
   }
+
+  .alert-success {
+    background: #e8f7ee;
+    color: #187a3d;
+    border: 1px solid #a8dfba;
+    padding: 10px;
+    border-radius: 6px;
+    margin-bottom: 12px;
+  }
+
 }

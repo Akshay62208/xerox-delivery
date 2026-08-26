@@ -47,9 +47,18 @@ public class User {
     // Used only when role == SHOP (business name of the xerox shop)
     private String shopName;
 
-    // Address / base location for SHOP or DELIVERY, and default address for CUSTOMER
+    // Address / base location for SHOP or DELIVERY, and default address for
+    // CUSTOMER
     @Column(length = 500)
     private String address;
+
+    @Builder.Default
+    @Column(nullable = false)
+    private boolean emailVerified = false;
+
+    @Builder.Default
+    @Column(nullable = false)
+    private boolean phoneVerified = false;
 
     @Builder.Default
     private boolean active = true;
