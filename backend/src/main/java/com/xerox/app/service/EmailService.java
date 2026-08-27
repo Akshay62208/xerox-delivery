@@ -1,37 +1,48 @@
 package com.xerox.app.service;
 
-import lombok.RequiredArgsConstructor;
+import com.resend.Resend;
+import com.resend.core.exception.ResendException;
+import com.resend.services.emails.model.CreateEmailOptions;
+import com.resend.services.emails.model.CreateEmailResponse;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.mail.SimpleMailMessage;
-import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Service;
 
 @Service
-@RequiredArgsConstructor
 public class EmailService {
 
-    private final JavaMailSender mailSender;
+    @Value("${resend.api-key}")
+    private String resendApiKey;
 
-    @Value("${spring.mail.username}")
+    @Value("${resend.from-email}")
     private String fromEmail;
 
     public void sendVerificationOtp(String toEmail, String otp) {
 
-        SimpleMailMessage message = new SimpleMailMessage();
+        Resend resend = new Resend(resendApiKey);
 
-        message.setFrom(fromEmail);
-        message.setTo(toEmail);
-        message.setSubject("XeroxGo - Email Verification OTP");
+        CreateEmailOptions params = CreateEmailOptions.builder()
+                .from(fromEmail)
+                .to(toEmail)
+                .subject("XeroxGo - Email Verification OTP")
+                .text(
+                        "Hello,\n\n" +
+                                "Your XeroxGo email verification OTP is:\n\n" +
+                                otp + "\n\n" +
+                                "This OTP is valid for 5 minutes.\n\n" +
+                                "If you did not request this verification, please ignore this email.\n\n" +
+                                "Thank you,\n" +
+                                "XeroxGo")
+                .build();
 
-        message.setText(
-                "Hello,\n\n" +
-                        "Your XeroxGo email verification OTP is:\n\n" +
-                        otp + "\n\n" +
-                        "This OTP is valid for 5 minutes.\n\n" +
-                        "If you did not request this verification, please ignore this email.\n\n" +
-                        "Thank you,\n" +
-                        "XeroxGo");
+        try {
+            CreateEmailResponse response = resend.emails().send(params);
 
-        mailSender.send(message);
+            System.out.println("Verification email sent. ID: " + response.getId());
+
+        } catch (ResendException e) {
+            throw new RuntimeException(
+                    "Failed to send verification email: " + e.getMessage(),
+                    e);
+        }
     }
 }
