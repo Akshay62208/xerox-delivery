@@ -24,6 +24,17 @@ export const createOrder = (orderData, file) => {
   });
 };
 
+
+export const forgotPassword = (data) =>
+  client.post("/api/auth/forgot-password", data);
+
+export const verifyResetOtp = (data) =>
+  client.post("/api/auth/verify-reset-otp", data);
+
+export const resetPassword = (data) =>
+  client.post("/api/auth/reset-password", data);
+
+
 export const getMyOrders = () => client.get("/api/orders/my");
 export const getOrderById = (orderId) => client.get(`/api/orders/${orderId}`);
 export const getOrderFile = (orderId) =>

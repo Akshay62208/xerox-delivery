@@ -50,6 +50,36 @@ public class AuthDtos {
     }
 
     @Data
+    public static class ForgotPasswordRequest {
+
+        @NotBlank
+        @Email
+        private String email;
+    }
+
+    @Data
+    public static class VerifyResetOtpRequest {
+
+        @NotBlank
+        @Email
+        private String email;
+
+        @NotBlank
+        private String otp;
+    }
+
+    @Data
+    public static class ResetPasswordRequest {
+
+        @NotBlank
+        @Email
+        private String email;
+
+        @NotBlank
+        private String newPassword;
+    }
+
+    @Data
     public static class LoginRequest {
         @NotBlank
         @Email
