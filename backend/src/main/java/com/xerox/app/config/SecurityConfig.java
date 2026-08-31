@@ -3,9 +3,10 @@ package com.xerox.app.config;
 import com.xerox.app.security.AppUserDetailsService;
 import com.xerox.app.security.JwtAuthFilter;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Value;
+
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
@@ -16,6 +17,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
@@ -30,74 +32,158 @@ public class SecurityConfig {
     private final AppUserDetailsService userDetailsService;
     private final JwtAuthFilter jwtAuthFilter;
 
-    @Value("${app.cors.allowed-origins}")
-    private String allowedOrigins;
+    // =========================================================
+    // PASSWORD ENCODER
+    // =========================================================
 
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
 
+    // =========================================================
+    // AUTHENTICATION PROVIDER
+    // =========================================================
+
     @Bean
     public DaoAuthenticationProvider authenticationProvider() {
+
         DaoAuthenticationProvider provider = new DaoAuthenticationProvider();
+
         provider.setUserDetailsService(userDetailsService);
         provider.setPasswordEncoder(passwordEncoder());
+
         return provider;
     }
 
+    // =========================================================
+    // AUTHENTICATION MANAGER
+    // =========================================================
+
     @Bean
-    public AuthenticationManager authenticationManager(AuthenticationConfiguration config) throws Exception {
+    public AuthenticationManager authenticationManager(
+            AuthenticationConfiguration config) throws Exception {
+
         return config.getAuthenticationManager();
     }
 
+    // =========================================================
+    // SECURITY CONFIGURATION
+    // =========================================================
+
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain securityFilterChain(
+            HttpSecurity http) throws Exception {
+
         http
+                // Disable CSRF because this is a JWT-based REST API
                 .csrf(csrf -> csrf.disable())
+
+                // Enable CORS
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
-                .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+
+                // Stateless authentication using JWT
+                .sessionManagement(sm -> sm.sessionCreationPolicy(
+                        SessionCreationPolicy.STATELESS))
+
+                // Authorization rules
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/auth/**").permitAll()
-                        .requestMatchers("/uploads/**").authenticated()
-                        .requestMatchers("/ws/**").permitAll()
-                        .requestMatchers("/api/admin/**").hasRole("ADMIN")
-                        .requestMatchers("/api/shop/**").hasRole("SHOP")
-                        .requestMatchers("/api/delivery/**").hasRole("DELIVERY")
-                        .requestMatchers("/api/orders/**").authenticated()
+
+                        // Allow browser CORS preflight requests
+                        .requestMatchers(
+                                HttpMethod.OPTIONS,
+                                "/**")
+                        .permitAll()
+
+                        // Authentication endpoints are public
+                        .requestMatchers(
+                                "/api/auth/**")
+                        .permitAll()
+
+                        // Uploaded files require authentication
+                        .requestMatchers(
+                                "/uploads/**")
+                        .authenticated()
+
+                        // WebSocket endpoint
+                        .requestMatchers(
+                                "/ws/**")
+                        .permitAll()
+
+                        // Admin endpoints
+                        .requestMatchers(
+                                "/api/admin/**")
+                        .hasRole("ADMIN")
+
+                        // Shop endpoints
+                        .requestMatchers(
+                                "/api/shop/**")
+                        .hasRole("SHOP")
+
+                        // Delivery endpoints
+                        .requestMatchers(
+                                "/api/delivery/**")
+                        .hasRole("DELIVERY")
+
+                        // Customer order endpoints
+                        .requestMatchers(
+                                "/api/orders/**")
+                        .authenticated()
+
+                        // Everything else requires authentication
                         .anyRequest().authenticated())
-                .authenticationProvider(authenticationProvider())
-                .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
+
+                // Authentication provider
+                .authenticationProvider(
+                        authenticationProvider())
+
+                // JWT filter
+                .addFilterBefore(
+                        jwtAuthFilter,
+                        UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
     }
+
+    // =========================================================
+    // CORS CONFIGURATION
+    // =========================================================
 
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
 
         CorsConfiguration configuration = new CorsConfiguration();
 
-        configuration.setAllowedOrigins(List.of(
-                "https://xeroxgo.netlify.app",
-                "http://localhost:5173"));
+        // Frontend URLs allowed to access the backend
+        configuration.setAllowedOrigins(
+                List.of(
+                        "https://xeroxgo.netlify.app",
+                        "http://localhost:5173"));
 
-        configuration.setAllowedMethods(List.of(
-                "GET",
-                "POST",
-                "PUT",
-                "PATCH",
-                "DELETE",
-                "OPTIONS"));
+        // HTTP methods allowed
+        configuration.setAllowedMethods(
+                List.of(
+                        "GET",
+                        "POST",
+                        "PUT",
+                        "PATCH",
+                        "DELETE",
+                        "OPTIONS"));
 
-        configuration.setAllowedHeaders(List.of("*"));
+        // Allow request headers including Authorization
+        configuration.setAllowedHeaders(
+                List.of("*"));
 
+        // Allow credentials
         configuration.setAllowCredentials(true);
 
+        // Apply CORS configuration to all endpoints
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
 
-        source.registerCorsConfiguration("/**", configuration);
+        source.registerCorsConfiguration(
+                "/**",
+                configuration);
 
         return source;
     }
-
 }
